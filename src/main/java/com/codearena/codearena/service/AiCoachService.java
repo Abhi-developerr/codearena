@@ -27,7 +27,10 @@ public class AiCoachService {
         this.aiCoachProvider = aiCoachProvider;
     }
 
-    public AiCoachResponse coach(Long problemId, AiCoachRequest request) {
+    public AiCoachResponse coach(
+            Long problemId,
+            Long callerId,
+            AiCoachRequest request) {
         if (request.getAction() == null) {
             throw new IllegalArgumentException("Action is required.");
         }
@@ -43,6 +46,7 @@ public class AiCoachService {
         return new AiCoachResponse(
                 aiCoachProvider.complete(
                         request.getAction(),
+                        callerId,
                         SYSTEM_PROMPT,
                         userPrompt
                 )

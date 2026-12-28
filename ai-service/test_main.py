@@ -50,11 +50,26 @@ class AiCoachTests(unittest.TestCase):
                                     user_prompt="question",
                                 ),
                                 service_token="expected",
+                                caller_id="101",
                             )
                         )
 
                     self.assertEqual(response.response, "Try a hash map.")
                     self.assertIn(expected_guidance, model.messages[0].content)
+
+    def test_rate_limit_rejects_excess_requests(self):
+        async def exercise_limit():
+            main._request_times.pop("202", None)
+            with patch.object(main, "RATE_LIMIT_CALLS", 1):
+                await main.enforce_rate_limit("202")
+                with self.assertRaises(HTTPException) as error:
+                    await main.enforce_rate_limit("202")
+            return error.exception
+
+        error = asyncio.run(exercise_limit())
+
+        self.assertEqual(error.status_code, 429)
+        self.assertIn("Retry-After", error.headers)
 
 
 class FakeChatModel:

@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import com.codearena.codearena.ai.AiFeatureUnavailableException;
 import com.codearena.codearena.ai.AiProviderException;
+import com.codearena.codearena.ai.AiRateLimitException;
+import com.codearena.codearena.ai.AiServiceUnavailableException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,20 @@ public class GlobalExceptionHandler {
                 null
         );
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(error);
+    }
+
+    @ExceptionHandler(AiRateLimitException.class)
+    public ResponseEntity<ErrorResponse> handleAiRateLimit(
+            AiRateLimitException exception) {
+        ErrorResponse error = new ErrorResponse(429, exception.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(error);
+    }
+
+    @ExceptionHandler(AiServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleAiServiceUnavailable(
+            AiServiceUnavailableException exception) {
+        ErrorResponse error = new ErrorResponse(503, exception.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)

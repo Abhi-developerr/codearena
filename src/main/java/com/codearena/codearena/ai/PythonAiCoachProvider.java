@@ -32,6 +32,7 @@ public class PythonAiCoachProvider implements AiCoachProvider {
     @Override
     public String complete(
             AiCoachAction action,
+            Long callerId,
             String systemPrompt,
             String userPrompt) {
         if (serviceToken.isBlank()) {
@@ -43,6 +44,7 @@ public class PythonAiCoachProvider implements AiCoachProvider {
                     .uri(serviceUrl + "/v1/coach")
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("X-AI-Service-Token", serviceToken)
+                    .header("X-AI-Caller-ID", callerId.toString())
                     .body(Map.of(
                             "action", action.name(),
                             "system_prompt", systemPrompt,
@@ -58,8 +60,11 @@ public class PythonAiCoachProvider implements AiCoachProvider {
             return content.asText().trim();
         } catch (RestClientResponseException exception) {
             HttpStatusCode status = exception.getStatusCode();
+            if (status.value() == 429) {
+                throw new AiRateLimitException();
+            }
             if (status.value() == 503) {
-                throw new AiFeatureUnavailableException();
+                throw new AiServiceUnavailableException();
             }
             throw new AiProviderException("AI service request failed.", exception);
         } catch (RestClientException exception) {
