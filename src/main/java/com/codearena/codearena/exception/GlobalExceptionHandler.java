@@ -3,6 +3,8 @@ package com.codearena.codearena.exception;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.codearena.codearena.ai.AiFeatureUnavailableException;
+import com.codearena.codearena.ai.AiProviderException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,24 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(AiFeatureUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleAiFeatureUnavailable(
+            AiFeatureUnavailableException exception) {
+        ErrorResponse error = new ErrorResponse(503, exception.getMessage(), null);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    @ExceptionHandler(AiProviderException.class)
+    public ResponseEntity<ErrorResponse> handleAiProviderFailure(
+            AiProviderException exception) {
+        ErrorResponse error = new ErrorResponse(
+                502,
+                "AI Coach could not get a response. Please try again.",
+                null
+        );
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(error);
+    }
+
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleEmailAlreadyExists(
         EmailAlreadyExistsException exception) {

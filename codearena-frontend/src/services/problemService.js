@@ -35,4 +35,14 @@ export const problemService = {
 
     return response.data;
   },
+
+  async askAiCoach(id, request) {
+    const response = await api.post(
+      `/problems/${encodeURIComponent(id)}/ai-coach`,
+      request,
+      { timeout: 20000 }
+    );
+
+    return response.data;
+  },
 };

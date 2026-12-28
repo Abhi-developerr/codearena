@@ -8,6 +8,7 @@ import {
   FileCode2,
   Terminal,
   LoaderCircle,
+  Sparkles,
 } from "lucide-react";
 
 import { submissionService } from "../services/submissionService";
@@ -110,6 +111,10 @@ export default function CodeWorkspace({ problemId, problem }) {
   const [samples, setSamples] = useState([]);
   const [samplesLoading, setSamplesLoading] = useState(true);
   const [samplesError, setSamplesError] = useState("");
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [aiResponse, setAiResponse] = useState("");
+  const [aiError, setAiError] = useState("");
+  const [aiAction, setAiAction] = useState("");
 
   const [submissionId, setSubmissionId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -172,6 +177,37 @@ export default function CodeWorkspace({ problemId, problem }) {
       localStorage.getItem(draftKey(problemId, nextLanguage)) ??
         getLanguageConfig(nextLanguage).defaultCode
     );
+  }
+
+  async function handleAiCoach(action) {
+    if (aiAction) return;
+    if (action === "REVIEW" && code.trim().length === 0) {
+      setAiError("Add some code before requesting a review.");
+      return;
+    }
+    if (action === "REVIEW" && code.length > 12000) {
+      setAiError("AI code reviews are limited to 12,000 characters.");
+      return;
+    }
+
+    setAiAction(action);
+    setAiError("");
+    setAiResponse("");
+    try {
+      const result = await problemService.askAiCoach(problemId, {
+        action,
+        language,
+        code: action === "REVIEW" ? code : "",
+        question: aiQuestion,
+      });
+      setAiResponse(result.response);
+    } catch (error) {
+      setAiError(
+        error.response?.data?.message || "AI Coach is temporarily unavailable."
+      );
+    } finally {
+      setAiAction("");
+    }
   }
 
   async function handleSubmit() {
@@ -276,11 +312,86 @@ export default function CodeWorkspace({ problemId, problem }) {
             >
               Samples
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("ai")}
+              className={`flex items-center gap-1.5 px-4 py-3 text-sm ${
+                activeTab === "ai"
+                  ? "border-b-2 border-green-400 text-white"
+                  : "text-gray-400"
+              }`}
+            >
+              <Sparkles size={14} />
+              AI Coach
+            </button>
           </div>
 
           <div className="flex-1 overflow-y-auto p-5">
             {activeTab === "description" ? (
               <ProblemDescription problem={problem} />
+            ) : activeTab === "ai" ? (
+              <div className="space-y-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-white">Learn with AI Coach</h2>
+                  <p className="mt-1 text-xs leading-5 text-arena-muted">
+                    Ask for a hint, an approach, or feedback on your code. Your
+                    request is sent to the AI provider configured by this server.
+                  </p>
+                </div>
+
+                <label className="block text-xs text-gray-400" htmlFor="ai-question">
+                  Optional question
+                </label>
+                <textarea
+                  id="ai-question"
+                  value={aiQuestion}
+                  onChange={(event) => setAiQuestion(event.target.value.slice(0, 500))}
+                  maxLength={500}
+                  placeholder="What part would you like help understanding?"
+                  className="min-h-24 w-full resize-y rounded-lg border border-arena-border bg-arena-bg p-3 text-sm text-gray-200 outline-none focus:border-green-500"
+                />
+                <p className="text-right text-xs text-arena-muted">
+                  {aiQuestion.length}/500
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    ["HINT", "Get a hint"],
+                    ["EXPLAIN", "Explain approach"],
+                    ["REVIEW", "Review my code"],
+                  ].map(([action, label]) => (
+                    <button
+                      key={action}
+                      type="button"
+                      onClick={() => handleAiCoach(action)}
+                      disabled={Boolean(aiAction)}
+                      className="flex items-center gap-2 rounded-lg border border-arena-border px-3 py-2 text-xs text-gray-200 hover:border-green-400/50 hover:text-white disabled:opacity-50"
+                    >
+                      {aiAction === action ? (
+                        <LoaderCircle size={14} className="animate-spin" />
+                      ) : (
+                        <Sparkles size={14} className="text-green-400" />
+                      )}
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {aiError && (
+                  <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+                    {aiError}
+                  </p>
+                )}
+                {aiResponse && (
+                  <div className="whitespace-pre-wrap rounded-lg border border-arena-border bg-arena-bg p-4 text-sm leading-6 text-slate-200">
+                    {aiResponse}
+                  </div>
+                )}
+                {!aiResponse && !aiError && (
+                  <p className="text-xs text-arena-muted">
+                    AI responses can be inaccurate. Verify suggestions with your own reasoning and the judge.
+                  </p>
+                )}
+              </div>
             ) : samplesLoading ? (
               <div className="flex items-center gap-2 text-sm text-arena-muted">
                 <LoaderCircle size={16} className="animate-spin" />
