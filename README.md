@@ -8,7 +8,7 @@ CodeArena is a coding-practice platform with problem browsing, a Monaco-based ed
 - Paginated problem catalog and browser-local solution drafts.
 - Asynchronous submission queue and Docker-isolated code execution.
 - AI Coach for progressive hints, approach explanations, and code review.
-- OpenAI-compatible provider integration with server-side credentials.
+- Google Gemini integration with server-side credentials.
 
 ## Architecture
 
@@ -39,4 +39,4 @@ The frontend defaults to `http://localhost:8080/api`; set `VITE_API_BASE_URL` to
 
 Without the service token or model API key, the rest of the application remains available and AI Coach responds with `503 Service Unavailable`.
 
-Run the Python service tests from `ai-service` with `python -m pip install pytest` and `python -m pytest`.
+Run the Python service tests from `ai-service` with `python -m unittest -v`.
