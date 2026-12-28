@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -67,37 +66,22 @@ export default function MySubmissionsPage() {
   const totalPages = data?.totalPages ?? 0;
 
   return (
-    <div className="min-h-screen bg-arena-bg text-white">
-      <header className="flex h-16 items-center justify-between border-b border-arena-border px-5">
-        <button
-          onClick={() => navigate("/problems")}
-          className="flex items-center gap-2 text-sm text-arena-muted hover:text-white"
-        >
-          <ArrowLeft size={18} />
-          Problems
-        </button>
-
-        <span className="font-bold">CodeArena</span>
-
-        <button
-          onClick={fetchSubmissions}
-          disabled={loading}
-          className="flex items-center gap-2 rounded-lg border border-arena-border px-3 py-2 text-sm hover:bg-arena-panel disabled:opacity-50"
-        >
-          <RefreshCw
-            size={15}
-            className={loading ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="mb-7">
+    <main className="mx-auto max-w-6xl px-4 py-8 text-white sm:px-6">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
           <h1 className="text-3xl font-bold">My Submissions</h1>
           <p className="mt-2 text-sm text-arena-muted">
             Apne submitted solutions aur unke results dekho.
           </p>
+          </div>
+          <button
+            onClick={fetchSubmissions}
+            disabled={loading}
+            className="flex items-center gap-2 rounded-lg border border-arena-border px-3 py-2 text-sm hover:bg-arena-panel disabled:opacity-50"
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
         </div>
 
         {loading && !data ? (
@@ -243,7 +227,6 @@ export default function MySubmissionsPage() {
             </div>
           </>
         )}
-      </main>
-    </div>
+    </main>
   );
 }

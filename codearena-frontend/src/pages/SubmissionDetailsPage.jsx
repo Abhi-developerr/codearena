@@ -80,8 +80,12 @@ export default function SubmissionDetailsPage() {
   }, [submissionId]);
 
   useEffect(() => {
-    fetchDetails();
-    fetchSourceCode();
+    const timer = setTimeout(() => {
+      void fetchDetails();
+      void fetchSourceCode();
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [fetchDetails, fetchSourceCode]);
 
   if (loading && !submission) {
@@ -123,24 +127,14 @@ export default function SubmissionDetailsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-arena-bg text-white">
-      <header className="flex h-16 items-center justify-between border-b border-arena-border px-5">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 text-white sm:px-6">
         <button
           onClick={() => navigate("/my-submissions")}
-          className="flex items-center gap-2 text-sm text-arena-muted hover:text-white"
+          className="flex items-center gap-2 text-sm text-arena-muted transition hover:text-white"
         >
           <ArrowLeft size={18} />
           My Submissions
         </button>
-
-        <span className="font-bold">CodeArena</span>
-
-        <span className="text-sm text-arena-muted">
-          Submission #{submission?.id ?? submissionId}
-        </span>
-      </header>
-
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold">
@@ -287,6 +281,5 @@ export default function SubmissionDetailsPage() {
           )}
         </section>
       </main>
-    </div>
   );
 }

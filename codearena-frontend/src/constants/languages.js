@@ -5,10 +5,7 @@ export const LANGUAGES = [
     value: "JAVA",
     editorLanguage: "java",
     defaultCode: `class Solution {
-    public int[] twoSum(int[] nums, int target) {
-        // Write your solution here
-        return new int[]{};
-    }
+    // Implement your solution here
 }`,
   },
   {
@@ -16,9 +13,8 @@ export const LANGUAGES = [
     value: "PYTHON",
     editorLanguage: "python",
     defaultCode: `class Solution:
-    def twoSum(self, nums, target):
-        # Write your solution here
-        pass`,
+    # Implement your solution here
+    pass`,
   },
   {
     label: "C++",
@@ -26,10 +22,7 @@ export const LANGUAGES = [
     editorLanguage: "cpp",
     defaultCode: `class Solution {
 public:
-    vector<int> twoSum(vector<int>& nums, int target) {
-        // Write your solution here
-        return {};
-    }
+    // Implement your solution here
 };`,
   },
 ];

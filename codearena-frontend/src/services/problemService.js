@@ -27,4 +27,12 @@ export const problemService = {
 
     return response.data;
   },
+
+  async getSampleTestCases(id) {
+    const response = await api.get(
+      `/problems/${encodeURIComponent(id)}/test-cases/samples`
+    );
+
+    return response.data;
+  },
 };

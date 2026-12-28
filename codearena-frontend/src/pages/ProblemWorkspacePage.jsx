@@ -78,7 +78,7 @@ export default function ProblemWorkspacePage() {
 
   return (
     <div className="min-h-screen bg-arena-bg text-white">
-      <header className="flex h-14 items-center justify-between border-b border-arena-border px-5">
+      <header className="flex h-12 items-center justify-between border-b border-arena-border px-5">
         <button
           onClick={() => navigate("/problems")}
           className="flex items-center gap-2 text-sm text-arena-muted hover:text-white"
@@ -87,19 +87,16 @@ export default function ProblemWorkspacePage() {
           All Problems
         </button>
 
-        <span className="text-sm font-semibold">
-          CodeArena
+        <span className="max-w-[40vw] truncate text-sm font-semibold">
+          {problem.title || `Problem #${problem.id}`}
         </span>
 
         <span className="text-xs text-arena-muted">
-          Problem #{problem.id}
+          {problem.difficulty || "Practice"}
         </span>
       </header>
 
-    <CodeWorkspace
-  problemId={problem.id}
-  problem={problem}
-/>
+      <CodeWorkspace problemId={problem.id} problem={problem} />
     </div>
   );
 }

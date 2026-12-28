@@ -22,6 +22,14 @@ export const submissionService = {
     return response.data;
   },
 
+  async getSubmissionCode(submissionId) {
+    const response = await api.get(
+      `/submissions/${encodeURIComponent(submissionId)}/code`
+    );
+
+    return response.data;
+  },
+
   // GET /api/submissions?page=0&size=10
   async getMySubmissions({ page = 0, size = 10 } = {}) {
     const response = await api.get("/submissions", {
