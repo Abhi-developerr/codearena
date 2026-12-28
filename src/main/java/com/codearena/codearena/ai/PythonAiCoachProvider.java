@@ -19,12 +19,11 @@ public class PythonAiCoachProvider implements AiCoachProvider {
     private final String serviceToken;
 
     public PythonAiCoachProvider(
-            RestClient.Builder restClientBuilder,
             @Value("${ai.service-url:${AI_SERVICE_URL:http://localhost:8001}}")
             String serviceUrl,
             @Value("${ai.service-token:${AI_SERVICE_TOKEN:}}")
             String serviceToken) {
-        this.restClient = restClientBuilder.build();
+        this.restClient = RestClient.builder().build();
         this.serviceUrl = serviceUrl;
         this.serviceToken = serviceToken;
     }

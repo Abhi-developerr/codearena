@@ -48,9 +48,11 @@ export default function AuthPage({ mode }) {
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
-          (isRegister
-            ? "Account create nahi ho saka. Details check karke phir try karein."
-            : "Email ya password sahi nahi hai.")
+          (requestError.request && !requestError.response
+            ? "API se response nahi mila. Backend aur CORS settings check karein."
+            : isRegister
+              ? "Account create nahi ho saka. Details check karke phir try karein."
+              : "Email ya password sahi nahi hai.")
       );
     } finally {
       setLoading(false);

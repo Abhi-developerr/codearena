@@ -17,6 +17,9 @@ import com.codearena.codearena.dto.ProblemTestCasePublicResponse;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import java.util.List;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.http.HttpHeaders;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,6 +32,21 @@ class ProblemTestCaseControllerTest {
 
    @MockitoBean
 private ProblemTestCaseService problemTestCaseService;
+
+@Test
+void allowsLocalFrontendRegistrationPreflight() throws Exception {
+    mockMvc.perform(
+            options("/api/users")
+                    .header(HttpHeaders.ORIGIN, "http://localhost:5173")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                    .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "content-type")
+    )
+            .andExpect(status().isOk())
+            .andExpect(header().string(
+                    HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN,
+                    "http://localhost:5173"
+            ));
+}
    
 @Test
 void regularUserCannotAccessHiddenTestCases() throws Exception {

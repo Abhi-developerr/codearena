@@ -36,6 +36,7 @@ The current rate-limit and concurrency state is process-local, so each AI servic
 6. In `codearena-frontend`, run `npm install` and `npm run dev`.
 
 The frontend defaults to `http://localhost:8080/api`; set `VITE_API_BASE_URL` to override it.
+Spring allows `http://localhost:5173` and `http://127.0.0.1:5173` for local browser requests. Set `APP_CORS_ALLOWED_ORIGINS` to a comma-separated list of trusted frontend origins when deploying.
 
 Without the service token or model API key, the rest of the application remains available and AI Coach responds with `503 Service Unavailable`.
 
