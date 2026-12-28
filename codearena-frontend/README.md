@@ -22,7 +22,7 @@ Users can register or sign in from the frontend. Authenticated API requests atta
 
 The current API does not expose a separate run endpoint. Use **Submit** to run a solution through the judge; the workspace keeps the unavailable standalone **Run** action disabled rather than showing simulated output.
 
-The authenticated AI Coach endpoint is `POST /api/problems/{problemId}/ai-coach`. It supports progressive hints, approach explanations, and code reviews. AI requests go through the backend and a Python AI service so provider credentials are not exposed in the browser; code and questions are sent to the configured AI provider and are not persisted by CodeArena.
+The authenticated AI Coach endpoint is `POST /api/problems/{problemId}/ai-coach`. It supports progressive hints, approach explanations, code reviews, and edge-case suggestions. AI requests go through the backend and a Python AI service so provider credentials are not exposed in the browser; code and questions are sent to the configured AI provider and are not persisted by CodeArena.
 
 ## Architecture and system design
 
@@ -38,4 +38,4 @@ Spring API
   `-- AI Coach service --> Python AI service --> model provider
 ```
 
-The Python AI service uses LangChain to call Gemini and LangGraph to route requests into hint, explanation, and review nodes. It applies per-user rate limits and a concurrency bulkhead with retry guidance on overload. These controls are process-local; use shared Redis-backed limits when deploying multiple AI service replicas. Requests remain stateless and are not persisted. For production traffic, add metrics and an asynchronous job/polling API before accepting long-running model calls at scale.
+The Python AI service uses LangChain to call Gemini and LangGraph to route requests into hint, explanation, review, and edge-case nodes. It applies per-user rate limits and a concurrency bulkhead with retry guidance on overload. These controls are process-local; use shared Redis-backed limits when deploying multiple AI service replicas. Requests remain stateless and are not persisted. For production traffic, add metrics and an asynchronous job/polling API before accepting long-running model calls at scale.

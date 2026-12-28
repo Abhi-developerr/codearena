@@ -34,7 +34,7 @@ _ai_slots = asyncio.Semaphore(MAX_CONCURRENT_AI_REQUESTS)
 class CoachRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    action: Literal["HINT", "EXPLAIN", "REVIEW"]
+    action: Literal["HINT", "EXPLAIN", "REVIEW", "EDGE_CASES"]
     system_prompt: str = Field(min_length=1, max_length=4_000)
     user_prompt: str = Field(min_length=1, max_length=20_000)
 
@@ -44,7 +44,7 @@ class CoachResponse(BaseModel):
 
 
 class CoachState(TypedDict):
-    action: Literal["HINT", "EXPLAIN", "REVIEW"]
+    action: Literal["HINT", "EXPLAIN", "REVIEW", "EDGE_CASES"]
     system_prompt: str
     user_prompt: str
     response: str
@@ -54,13 +54,14 @@ ACTION_GUIDANCE = {
     "HINT": "Give one progressive hint. Do not provide a complete solution or code.",
     "EXPLAIN": "Explain a suitable approach and its time and space complexity. Do not provide a full implementation.",
     "REVIEW": "Review the submitted code for correctness, edge cases, and complexity. Suggest focused changes without rewriting the full solution.",
+    "EDGE_CASES": "Suggest 4 to 6 distinct edge-case inputs. Explain what each tests, include expected output only when certain, and tailor suggestions to the submitted code when provided. Never claim these are hidden judge tests.",
 }
 
 
 def build_coach_graph(model: ChatGoogleGenerativeAI):
     graph = StateGraph(CoachState)
 
-    def coach_node(action: Literal["HINT", "EXPLAIN", "REVIEW"]):
+    def coach_node(action: Literal["HINT", "EXPLAIN", "REVIEW", "EDGE_CASES"]):
         async def run(state: CoachState):
             result = await model.ainvoke(
                 [

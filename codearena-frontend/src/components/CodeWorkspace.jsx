@@ -185,8 +185,8 @@ export default function CodeWorkspace({ problemId, problem }) {
       setAiError("Add some code before requesting a review.");
       return;
     }
-    if (action === "REVIEW" && code.length > 12000) {
-      setAiError("AI code reviews are limited to 12,000 characters.");
+    if (["REVIEW", "EDGE_CASES"].includes(action) && code.length > 12000) {
+      setAiError("AI code assistance is limited to 12,000 code characters.");
       return;
     }
 
@@ -197,7 +197,7 @@ export default function CodeWorkspace({ problemId, problem }) {
       const result = await problemService.askAiCoach(problemId, {
         action,
         language,
-        code: action === "REVIEW" ? code : "",
+        code: ["REVIEW", "EDGE_CASES"].includes(action) ? code : "",
         question: aiQuestion,
       });
       setAiResponse(result.response);
@@ -334,8 +334,8 @@ export default function CodeWorkspace({ problemId, problem }) {
                 <div>
                   <h2 className="text-lg font-semibold text-white">Learn with AI Coach</h2>
                   <p className="mt-1 text-xs leading-5 text-arena-muted">
-                    Ask for a hint, an approach, or feedback on your code. Your
-                    request is sent to the AI provider configured by this server.
+                    Get a hint, understand an approach, review your code, or find
+                    edge cases to test. AI suggestions may be inaccurate.
                   </p>
                 </div>
 
@@ -359,6 +359,7 @@ export default function CodeWorkspace({ problemId, problem }) {
                     ["HINT", "Get a hint"],
                     ["EXPLAIN", "Explain approach"],
                     ["REVIEW", "Review my code"],
+                    ["EDGE_CASES", "Find edge cases"],
                   ].map(([action, label]) => (
                     <button
                       key={action}

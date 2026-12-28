@@ -40,6 +40,7 @@ class AiCoachTests(unittest.TestCase):
                 ("HINT", "one progressive hint"),
                 ("EXPLAIN", "time and space complexity"),
                 ("REVIEW", "Review the submitted code"),
+                ("EDGE_CASES", "4 to 6 distinct edge-case inputs"),
             ):
                 with self.subTest(action=action):
                     model = FakeChatModel()

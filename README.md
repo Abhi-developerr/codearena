@@ -7,7 +7,7 @@ CodeArena is a coding-practice platform with problem browsing, a Monaco-based ed
 - JWT-authenticated Spring API with role-protected administration.
 - Paginated problem catalog and browser-local solution drafts.
 - Asynchronous submission queue and Docker-isolated code execution.
-- AI Coach for progressive hints, approach explanations, and code review.
+- AI Coach for progressive hints, approach explanations, code review, and edge-case suggestions.
 - Google Gemini integration with server-side credentials.
 
 ## Architecture
@@ -22,7 +22,7 @@ Spring Boot API
   `-- AI Coach service --> Python AI service --> configured model provider
 ```
 
-The API is organized around controller, service, repository, and integration boundaries. Submission execution is asynchronous so API request handling is separate from sandbox work. The stateless Python AI service uses LangChain's Gemini integration and a LangGraph workflow that branches into hint, explanation, and review nodes. It isolates model orchestration from the Java API. Authenticated user IDs are forwarded internally for per-user quotas without sending email addresses. The Python service applies a sliding-window rate limit (5 calls per minute by default) and a concurrency bulkhead (8 active AI calls by default); overloaded calls receive retry guidance. Service-to-service calls use a shared token, model credentials remain in the Python service, and user requests are not persisted by CodeArena.
+The API is organized around controller, service, repository, and integration boundaries. Submission execution is asynchronous so API request handling is separate from sandbox work. The stateless Python AI service uses LangChain's Gemini integration and a LangGraph workflow that branches into hint, explanation, review, and edge-case suggestion nodes. It isolates model orchestration from the Java API. Authenticated user IDs are forwarded internally for per-user quotas without sending email addresses. The Python service applies a sliding-window rate limit (5 calls per minute by default) and a concurrency bulkhead (8 active AI calls by default); overloaded calls receive retry guidance. Service-to-service calls use a shared token, model credentials remain in the Python service, and user requests are not persisted by CodeArena.
 
 The current rate-limit and concurrency state is process-local, so each AI service replica enforces its own limits. Use shared Redis-backed counters/semaphores before horizontal replication to enforce global per-user quotas. Queue-backed AI jobs and metrics/tracing are also recommended for higher production traffic. The judge worker can be scaled independently from the stateless API, subject to database claim coordination and sandbox capacity.
 
