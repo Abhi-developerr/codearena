@@ -77,6 +77,31 @@ class AiCoachTests(unittest.TestCase):
         self.assertEqual(error.status_code, 429)
         self.assertIn("Retry-After", error.headers)
 
+    def test_capacity_limit_returns_retryable_unavailable(self):
+        async def invoke_at_capacity():
+            return await main.coach(
+                main.CoachRequest(
+                    action="HINT",
+                    system_prompt="system",
+                    user_prompt="question",
+                ),
+                service_token="expected",
+                caller_id="303",
+            )
+
+        with (
+            patch.dict(
+                "os.environ",
+                {"AI_SERVICE_TOKEN": "expected", "GEMINI_API_KEY": "configured"},
+            ),
+            patch.object(main, "_ai_slots", asyncio.Semaphore(0)),
+        ):
+            with self.assertRaises(HTTPException) as error:
+                asyncio.run(invoke_at_capacity())
+
+        self.assertEqual(error.exception.status_code, 503)
+        self.assertEqual(error.exception.headers["Retry-After"], "2")
+
 
 class FakeChatModel:
     async def ainvoke(self, messages):
