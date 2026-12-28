@@ -39,7 +39,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleAiRateLimit(
             AiRateLimitException exception) {
         ErrorResponse error = new ErrorResponse(429, exception.getMessage(), null);
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(error);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", exception.getRetryAfterSeconds())
+                .body(error);
     }
 
     @ExceptionHandler(AiServiceUnavailableException.class)

@@ -61,7 +61,9 @@ public class PythonAiCoachProvider implements AiCoachProvider {
         } catch (RestClientResponseException exception) {
             HttpStatusCode status = exception.getStatusCode();
             if (status.value() == 429) {
-                throw new AiRateLimitException();
+                throw new AiRateLimitException(
+                        exception.getResponseHeaders().getFirst("Retry-After")
+                );
             }
             if (status.value() == 503) {
                 throw new AiServiceUnavailableException();

@@ -21,7 +21,13 @@ class AiCoachTests(unittest.TestCase):
             {"AI_SERVICE_TOKEN": "expected", "GEMINI_API_KEY": "configured"},
         ):
             with self.assertRaises(HTTPException) as error:
-                asyncio.run(main.coach(request, service_token="wrong"))
+                asyncio.run(
+                    main.coach(
+                        request,
+                        service_token="wrong",
+                        caller_id="101",
+                    )
+                )
 
         self.assertEqual(error.exception.status_code, 401)
 

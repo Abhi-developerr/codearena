@@ -38,4 +38,4 @@ Spring API
   `-- AI Coach service --> Python AI service --> model provider
 ```
 
-The Python AI service uses LangChain to call Gemini and LangGraph to route requests into hint, explanation, and review nodes. The integration uses a service-to-service token, server-side secrets, validated request-size limits, a deliberately limited coaching prompt, and explicit unavailable/upstream error responses. It is stateless and has no response cache or persistence. For production traffic, add per-user quotas, provider concurrency limits, metrics, and an asynchronous job/polling API before accepting long-running model calls at scale.
+The Python AI service uses LangChain to call Gemini and LangGraph to route requests into hint, explanation, and review nodes. It applies per-user rate limits and a concurrency bulkhead with retry guidance on overload. These controls are process-local; use shared Redis-backed limits when deploying multiple AI service replicas. Requests remain stateless and are not persisted. For production traffic, add metrics and an asynchronous job/polling API before accepting long-running model calls at scale.
